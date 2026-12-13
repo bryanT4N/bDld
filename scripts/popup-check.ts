@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { formatBytes } from "../src/shared/format";
 import type { DownloadTask } from "../src/shared/types";
 import { root } from "./lib/env";
 import { BVID, CID2, openVideoTab, startFakeSite } from "./lib/fake-site";
@@ -8,10 +9,11 @@ import { mediaPair } from "./lib/fixtures";
 
 const out = path.join(root, ".cache", "popup-check");
 const pair = mediaPair();
+const durationSec = 156;
 const site = await startFakeSite({
   dir: out,
   title: "【测试】一个很长很长的视频标题，用来检查弹出窗口里两行截断的效果是否正常",
-  durationSec: 156,
+  durationSec,
   videos: [
     { qn: 32, codec: "avc", fmt: 30032, height: 480, file: pair.video },
     { qn: 32, codec: "hevc", fmt: 30033, height: 480, file: pair.video },
@@ -49,7 +51,11 @@ try {
   await popup.goto(`chrome-extension://${h.extensionId}/popup.html?tab=${tabIds.video}`);
   await popup.locator(".choice").waitFor();
   const text = await popup.locator("main").innerText();
-  for (const s of ["【测试】", "UP：测试 UP 主", "480P 清晰 · HEVC · 约 8.5 MB", "登录后可下载更高清晰度"]) {
+  // The estimate is the offered bitrate of the 480P HEVC stream and the audio, times the duration.
+  const { video, audio } = site.playinfo.data.dash;
+  const hevc480 = video.find((v) => v.id === 32 && v.codecid === 12)!;
+  const estimate = formatBytes(Math.round(((hevc480.bandwidth + audio[0]!.bandwidth) * durationSec) / 8));
+  for (const s of ["【测试】", "UP：测试 UP 主", `480P 清晰 · HEVC · 约 ${estimate}`, "登录后可下载更高清晰度"]) {
     assert.ok(text.includes(s), `popup should show "${s}":\n${text}`);
   }
   assert.equal(await popup.locator("main").getAttribute("data-source"), "playinfo");

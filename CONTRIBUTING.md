@@ -26,6 +26,6 @@
 |---|---|---|
 | `FFMPEG_DIR` | ffmpeg 与 ffprobe 所在目录 | 从 `PATH` 查找 |
 | `CHROMIUM_PATH` | 可加载未打包扩展的 Chromium（品牌版 Chrome 不接受 `--load-extension`） | Playwright 安装的 Chromium（`npx playwright-core install chromium`） |
-| `BDLD_REAL_FIXTURES` | 真实 B 站 m4s 样本目录（`video-avc.m4s`、`video-hevc.m4s`、`video-av1.m4s`、`audio-aac.m4s`），不纳入版本库 | 使用 ffmpeg 生成的样本 |
+| `BDLD_REAL_FIXTURES` | 真实 B 站 m4s 样本目录（`video-avc.m4s`、`video-hevc.m4s`、`video-av1.m4s`、`audio-aac.m4s`），不纳入版本库 | `.cache/bili-fixtures`；目录中没有样本时，使用 ffmpeg 生成的样本 |
 | `OPENSSL` | 生成临时证书所用的 openssl | Git for Windows 自带的 openssl，其次 `PATH` |
 | `BDLD_EXTENSION_DIR` | 浏览器检查加载的扩展目录，例如解压后的发布包 | `dist` |

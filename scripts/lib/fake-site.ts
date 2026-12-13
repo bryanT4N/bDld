@@ -173,6 +173,7 @@ document.cookie = "DedeUserID=42; domain=.bilibili.com; path=/; secure";
     server,
     apiCalls,
     title: o.title,
+    playinfo,
     launch: (options: { deviceScaleFactor?: number } = {}): Promise<Harness> =>
       launchExtension(
         [

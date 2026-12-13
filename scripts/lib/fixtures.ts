@@ -2,9 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { root, run, tool } from "./env";
 
-export const REAL_FIXTURES =
-  process.env.BDLD_REAL_FIXTURES ??
-  path.join(process.env.LOCALAPPDATA ?? "", "Temp/claude/d--Memorandum/e357dd80-a815-4d53-bed5-54e984a51709/scratchpad/bili-fixtures");
+export const REAL_FIXTURES = process.env.BDLD_REAL_FIXTURES ?? path.join(root, ".cache", "bili-fixtures");
 
 const FRAG = ["-movflags", "+frag_keyframe+empty_moov+default_base_moof+global_sidx"];
 
