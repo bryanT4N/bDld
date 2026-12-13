@@ -20,7 +20,9 @@ bDld - B站视频离线缓存工具
 
 ### 简短说明
 
-把正在观看的 B 站视频保存为一个标准 MP4 文件。下载与合并在本机浏览器中完成，不经过第三方服务器。
+一键下载 Bilibili 当前页面中的视频，保存标准 MP4 文件。
+
+取自 `src/manifest.json` 的 `description`，商店后台显示为「软件包中的摘要」，修改后需要发布新版本。
 
 ### 详细说明
 
@@ -81,7 +83,7 @@ bDld - B站视频离线缓存工具
 
 ### Short description
 
-Save the Bilibili video you are watching as one standard MP4. Download and merge run in your browser, with no third-party servers.
+Download the Bilibili video on the current page in one click and save it as a standard MP4 file.
 
 ### Full description
 
