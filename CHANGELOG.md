@@ -2,6 +2,10 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.1.2] - 2026-12-13
+
+- 更换扩展图标。
+
 ## [0.1.1] - 2026-10-30
 
 - 弹出窗口增加项目主页链接。
