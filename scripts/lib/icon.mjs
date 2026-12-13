@@ -1,20 +1,66 @@
 import zlib from "node:zlib";
 
-const PINK = [251, 114, 153];
-const WHITE = [255, 255, 255];
+// B站粉 with its saturation lowered, as a diagonal gradient from the top left.
+const LIGHT = [0xf0, 0x8c, 0xab];
+const DARK = [0xd4, 0x5a, 0x82];
 
-function inRoundedSquare(x, y) {
-  const r = 0.22;
-  const cx = Math.min(Math.max(x, r), 1 - r);
-  const cy = Math.min(Math.max(y, r), 1 - r);
-  return (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
+const clamp = (x) => Math.min(1, Math.max(0, x));
+
+function segmentDistance(x, y, ax, ay, bx, by) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy));
+  return Math.hypot(x - ax - t * dx, y - ay - t * dy);
 }
 
-function inArrow(x, y) {
-  const shaft = Math.abs(x - 0.5) <= 0.075 && y >= 0.2 && y <= 0.56;
-  const head = y >= 0.44 && y <= 0.7 && Math.abs(x - 0.5) <= (0.7 - y) * 0.95;
-  const base = y >= 0.76 && y <= 0.84 && x >= 0.24 && x <= 0.76;
-  return shaft || head || base;
+// Distance to the nearest of several polylines, each a list of [x, y] points.
+function lines(...paths) {
+  const segments = paths.flatMap((points) => points.slice(1).map((p, i) => [...points[i], ...p]));
+  return (x, y) => Math.min(...segments.map((s) => segmentDistance(x, y, ...s)));
+}
+
+// Distance to the right half of a circle, an open line ending at its top and bottom.
+function rightArc(cx, cy, r) {
+  return (x, y) =>
+    x >= cx ? Math.abs(Math.hypot(x - cx, y - cy) - r) : Math.min(Math.hypot(x - cx, y - cy + r), Math.hypot(x - cx, y - cy - r));
+}
+
+// Signed distance to a rounded rectangle, negative inside.
+function roundRect(cx, cy, halfWidth, halfHeight, r) {
+  return (x, y) => {
+    const qx = Math.abs(x - cx) - halfWidth + r;
+    const qy = Math.abs(y - cy) - halfHeight + r;
+    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+  };
+}
+
+// A down arrow: the shaft runs from top to bottom at cx, and the head reaches `half` to each side.
+function arrow(cx, top, bottom, half) {
+  return lines([[cx, top], [cx, bottom]], [[cx - half, bottom - half], [cx, bottom], [cx + half, bottom - half]]);
+}
+
+/**
+ * The glyph on a 20-unit grid with Material Symbols' 2-unit stroke, as the signed distance from
+ * a grid position to the nearest stroke edge: a video frame holding "B↓". At 16 px the letter
+ * would blur, so the frame holds only the arrow; small sizes also thicken the stroke so it stays
+ * close to two pixels.
+ */
+function glyph(size) {
+  const stroke = size <= 16 ? 2.6 : size <= 32 ? 2.3 : 2;
+  const frame = roundRect(10, 10, 9.25, 7.75, 3.4);
+  const ring = (x, y) => Math.abs(frame(x, y)) - stroke / 2;
+  if (size <= 16) {
+    const down = arrow(10, 6.4, 13.6, 3);
+    return (x, y) => Math.min(ring(x, y), down(x, y) - stroke / 2);
+  }
+  // "B↓" sits about 2.5 units inside the frame, with a 1-unit gap between letter and arrow. Its
+  // stroke stays 1.5 units at every size, so the gap and the B's counters stay open at 32 px.
+  // The lower bowl is a little wider than the upper one.
+  const letter = lines([[5, 6.4], [5, 13.6]], [[5, 6.4], [6.95, 6.4]], [[5, 9.85], [7.05, 9.85]], [[5, 13.6], [7.05, 13.6]]);
+  const upperBowl = rightArc(6.95, 8.125, 1.725);
+  const lowerBowl = rightArc(7.05, 11.725, 1.875);
+  const down = arrow(13.2, 6.4, 13.6, 1.8);
+  return (x, y) => Math.min(ring(x, y), Math.min(letter(x, y), upperBowl(x, y), lowerBowl(x, y), down(x, y)) - 0.75);
 }
 
 function crc32(buf) {
@@ -62,24 +108,20 @@ export function png(width, height, pixel) {
   ]);
 }
 
-/** A pink rounded square with a white download arrow, as PNG bytes. */
+/**
+ * The extension icon as PNG bytes: a line glyph in the style of Chrome's toolbar icons. From
+ * 48 px up it keeps Chrome's transparent margin (16 px at 128).
+ */
 export function iconPng(size) {
-  const ss = 4;
+  const margin = size >= 128 ? 16 : size >= 48 ? 4 : size / 16;
+  const scale = (size - 2 * margin) / 20;
+  const shape = glyph(size);
   return png(size, size, (px, py) => {
-    let bg = 0;
-    let fg = 0;
-    for (let sy = 0; sy < ss; sy++) {
-      for (let sx = 0; sx < ss; sx++) {
-        const x = (px + (sx + 0.5) / ss) / size;
-        const y = (py + (sy + 0.5) / ss) / size;
-        if (!inRoundedSquare(x, y)) continue;
-        if (inArrow(x, y)) fg++;
-        else bg++;
-      }
-    }
-    const mix = bg + fg === 0 ? 0 : fg / (bg + fg);
-    const rgb = PINK.map((c, i) => Math.round(c * (1 - mix) + WHITE[i] * mix));
-    return [...rgb, Math.round(((bg + fg) / (ss * ss)) * 255)];
+    const x = (px + 0.5 - margin) / scale;
+    const y = (py + 0.5 - margin) / scale;
+    const t = clamp((x * 0.35 + y * 0.65) / 20);
+    const alpha = clamp(0.5 - shape(x, y) * scale);
+    return [...LIGHT.map((c, i) => Math.round(c + (DARK[i] - c) * t)), Math.round(alpha * 255)];
   });
 }
 

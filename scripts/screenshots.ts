@@ -105,8 +105,8 @@ try {
   await canvas.setContent(
     page(
       `<main><img src="data:image/png;base64,${icon}"><div><h1>bDld</h1><p>B站视频离线缓存工具</p></div></main>`,
-      `main { width: 440px; height: 280px; display: flex; align-items: center; gap: 28px; padding: 0 44px; background: #fff0f4; }
-      img { width: 112px; height: 112px; }
+      `main { width: 440px; height: 280px; display: flex; align-items: center; justify-content: center; gap: 16px; background: #f4f5f7; }
+      img { width: 128px; height: 128px; }
       h1 { font-size: 44px; font-weight: 700; }
       p { font-size: 20px; color: #61666d; margin-top: 6px; }`,
     ),

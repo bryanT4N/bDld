@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/store/icon-128.png" width="88" alt="bDld">
+<img src="docs/store/icon-128.png" width="100" alt="bDld">
 
 # bDld - Bilibili 视频离线缓存工具
 
