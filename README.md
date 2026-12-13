@@ -2,32 +2,28 @@
 
 <img src="docs/store/icon-128.png" width="88" alt="bDld">
 
-# bDld
-
-B 站视频离线缓存工具
+# bDld - Bilibili 视频离线缓存工具
 
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/cppeiboagphohchanmlfdhnnllfbjepj?label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/cppeiboagphohchanmlfdhnnllfbjepj)
 [![Release](https://img.shields.io/github/v/release/bryanT4N/bDld)](https://github.com/bryanT4N/bDld/releases)
 [![License](https://img.shields.io/github/license/bryanT4N/bDld)](LICENSE)
 
+Chrome / Edge 浏览器扩展程序，一键下载 Bilibili 当前页面中的视频，保存标准 MP4 文件。
+
 <img src="docs/images/popup-downloading.png" width="340" alt="bDld 弹出窗口">
 
 </div>
 
-在 B 站视频页点一下扩展图标，把正在观看的视频保存为一个标准 MP4 文件。
-
-## 特点
+## 特性
 
 - **与正常观看一致**：请求由浏览器发出，请求头与分段方式与网页播放器相同。
-- **无损完整**：视频流与音频流原样合并为标准 MP4，任何播放器都能打开、拖动。
-- **默认即所见**：自动选用播放器当前的清晰度与编码，需要时再展开改选。
-- **不收集任何数据**：没有服务器，没有统计，只与 B 站及其 CDN 通信。
+- **不收集任何数据**：没有服务器或数据统计，仅与 B 站及其 CDN 通信。
 
 ## 安装
 
-从 [Chrome 应用商店](https://chromewebstore.google.com/detail/cppeiboagphohchanmlfdhnnllfbjepj) 安装。Edge 打开该页面后，按提示开启「允许来自其他应用商店的扩展」即可安装。
+请从 [Chrome 应用商店](https://chromewebstore.google.com/detail/cppeiboagphohchanmlfdhnnllfbjepj) 安装。Edge 打开该页面后，按提示开启「允许来自其他应用商店的扩展」即可安装。
 
-手动安装：
+**手动安装**：
 
 1. 在 [Releases](https://github.com/bryanT4N/bDld/releases) 下载最新的 `bDld-<版本>.zip`，解压到一个固定目录。
 2. 打开 `chrome://extensions`（Edge 为 `edge://extensions`），开启「开发者模式」。
@@ -37,9 +33,9 @@ B 站视频离线缓存工具
 
 ## 使用
 
-打开任意 `bilibili.com/video/` 视频页，点击工具栏上的 bDld 图标，再点击「下载」。文件保存到浏览器的下载目录，关闭弹出窗口不影响下载。
+打开任意 `bilibili.com/video/` 视频页，点击工具栏上的 bDld 图标，再点击「下载」。
 
-登录 B 站后，可下载账号可用的更高清晰度。
+默认将以用户当前观看视频的清晰度下载；由于下载发出的请求与正常观看一致，可选的清晰度等同当前登录的 Bilibili 账号可用的选项。
 
 ## 工作原理
 
@@ -48,7 +44,7 @@ B 站视频离线缓存工具
 3. 在本机流式合并为标准 MP4，内存占用与视频大小无关。
 4. 交给浏览器保存，与普通下载相同。
 
-请求方式与正常观看保持一致，目的是避免其他下载工具遇到的拦截，但不能保证 B 站今后不限制此类请求。详见 [设计说明](docs/DESIGN.md)。
+请求方式与正常观看保持一致，能避免同类下载工具遇到的拦截问题，但不能保证 B 站今后不限制此类请求。详见 [设计说明](docs/DESIGN.md)。
 
 ## 隐私
 
@@ -56,9 +52,9 @@ B 站视频离线缓存工具
 
 ## 限制
 
-- 只支持普通投稿视频（含分 P），不支持番剧、课程与直播。
+- 不支持番剧、课程与直播。
 - 音频只保存 AAC。
-- 下载期间需要约两倍于视频大小的磁盘空间；不支持断点续传。
+- 下载不支持断点续传；期间需要约两倍于视频大小的磁盘空间。
 
 ## 开发
 
